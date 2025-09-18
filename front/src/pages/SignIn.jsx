@@ -48,7 +48,7 @@ export default function Login() {
       escola: "/escola",
       professor: "/professor",
       aluno: "/estudante",
-      pai: "/pai",
+      pais: "/pai",
       default: "/"
     };
     return redirectPaths[userRole] || redirectPaths.default;
@@ -87,62 +87,62 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 px-4 py-8">
-      <div className="w-full max-w-4xl flex flex-col md:flex-row rounded-2xl shadow-2xl overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-blue-50 px-4 py-8">
+      <div className="w-full max-w-4xl flex flex-col md:flex-row rounded-2xl shadow-lg overflow-hidden border border-gray-100">
         {/* Painel lateral com informações */}
-        <div className="w-full md:w-2/5 bg-gradient-to-b from-blue-600 to-indigo-700 p-8 text-white flex flex-col justify-between">
+        <div className="w-full md:w-2/5 bg-gradient-to-b from-slate-700 to-slate-800 p-8 text-white flex flex-col justify-between">
           <div>
             <Link to="/" className="inline-flex items-center gap-3 text-white mb-8">
-              <span className="grid h-12 w-12 place-items-center rounded-xl bg-white text-blue-700 shadow-md">
+              <span className="grid h-12 w-12 place-items-center rounded-xl bg-white text-slate-700 shadow-sm">
                 <FaGraduationCap className="text-xl" />
               </span>
               <span className="text-xl font-bold tracking-tight">Sistema Escolar</span>
             </Link>
             
             <h2 className="text-2xl font-bold mt-10 mb-4">Bem-vindo de volta!</h2>
-            <p className="text-blue-100 mb-6">
+            <p className="text-slate-300 mb-6">
               Acesse sua conta para gerenciar atividades, visualizar notas e acompanhar o desempenho escolar.
             </p>
             
             <div className="space-y-4 mt-8">
               <div className="flex items-center">
-                <div className="bg-blue-500 p-2 rounded-lg mr-3">
+                <div className="bg-slate-600 p-2 rounded-lg mr-3">
                   <FaUserFriends className="text-sm" />
                 </div>
-                <span>Acesso para todos os perfis</span>
+                <span className="text-slate-200">Acesso para todos os perfis</span>
               </div>
               <div className="flex items-center">
-                <div className="bg-blue-500 p-2 rounded-lg mr-3">
+                <div className="bg-slate-600 p-2 rounded-lg mr-3">
                   <FaBookOpen className="text-sm" />
                 </div>
-                <span>Conteúdo educacional</span>
+                <span className="text-slate-200">Conteúdo educacional</span>
               </div>
               <div className="flex items-center">
-                <div className="bg-blue-500 p-2 rounded-lg mr-3">
+                <div className="bg-slate-600 p-2 rounded-lg mr-3">
                   <FaChalkboardTeacher className="text-sm" />
                 </div>
-                <span>Plataforma integrada</span>
+                <span className="text-slate-200">Plataforma integrada</span>
               </div>
             </div>
           </div>
           
-          <div className="mt-8 text-blue-200 text-sm">
-            <p>Precisa de ajuda? <a href="#" className="text-white font-medium underline">Contate o suporte</a></p>
+          <div className="mt-8 text-slate-400 text-sm">
+            <p>Precisa de ajuda? <a href="#" className="text-slate-200 font-medium underline hover:text-white transition-colors">Contate o suporte</a></p>
           </div>
         </div>
         
         {/* Formulário de login */}
         <div className="w-full md:w-3/5 bg-white p-8 md:p-10 flex flex-col justify-center">
           <div className="text-center mb-6">
-            <h2 className="text-2xl font-bold text-gray-800">Acesso ao Sistema</h2>
-            <p className="text-gray-600 mt-2">Entre com suas credenciais para continuar</p>
+            <h2 className="text-2xl font-bold text-slate-800">Acesso ao Sistema</h2>
+            <p className="text-slate-600 mt-2">Entre com suas credenciais para continuar</p>
           </div>
           
           {/* Mensagem de sucesso ao redirecionar do cadastro */}
           {location.state?.message && (
-            <div className="rounded-xl bg-green-50 p-4 mb-5 border border-green-200 flex items-start">
-              <FaInfoCircle className="text-green-500 mt-0.5 mr-3 flex-shrink-0" />
-              <p className="text-sm text-green-700">{location.state.message}</p>
+            <div className="rounded-xl bg-emerald-50 p-4 mb-5 border border-emerald-200 flex items-start">
+              <FaInfoCircle className="text-emerald-500 mt-0.5 mr-3 flex-shrink-0" />
+              <p className="text-sm text-emerald-700">{location.state.message}</p>
             </div>
           )}
           
@@ -150,13 +150,13 @@ export default function Login() {
             <div>
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-slate-700 mb-2"
               >
                 Email Institucional
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <FaEnvelope className="h-5 w-5 text-gray-400" />
+                  <FaEnvelope className="h-5 w-5 text-slate-400" />
                 </div>
                 <input
                   type="email"
@@ -165,7 +165,7 @@ export default function Login() {
                   value={formData.email}
                   onChange={handleChange}
                   required
-                  className="w-full rounded-xl border border-gray-300 px-4 py-3 pl-10 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-colors"
+                  className="w-full rounded-xl border border-slate-300 px-4 py-3 pl-10 shadow-sm focus:border-slate-500 focus:ring-2 focus:ring-slate-200 transition-colors placeholder-slate-400"
                   placeholder="seu.email@escola.com"
                 />
               </div>
@@ -174,13 +174,13 @@ export default function Login() {
             <div>
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-slate-700 mb-2"
               >
                 Palavra-passe
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <FaLock className="h-5 w-5 text-gray-400" />
+                  <FaLock className="h-5 w-5 text-slate-400" />
                 </div>
                 <input
                   type={showPassword ? "text" : "password"}
@@ -189,7 +189,7 @@ export default function Login() {
                   value={formData.password}
                   onChange={handleChange}
                   required
-                  className="w-full rounded-xl border border-gray-300 px-4 py-3 pl-10 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-colors pr-12"
+                  className="w-full rounded-xl border border-slate-300 px-4 py-3 pl-10 shadow-sm focus:border-slate-500 focus:ring-2 focus:ring-slate-200 transition-colors pr-12 placeholder-slate-400"
                   placeholder="Sua palavra-passe"
                 />
                 <button
@@ -198,8 +198,8 @@ export default function Login() {
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? 
-                    <FaEyeSlash className="text-gray-500 hover:text-gray-700 transition-colors" /> : 
-                    <FaEye className="text-gray-500 hover:text-gray-700 transition-colors" />
+                    <FaEyeSlash className="text-slate-500 hover:text-slate-700 transition-colors" /> : 
+                    <FaEye className="text-slate-500 hover:text-slate-700 transition-colors" />
                   }
                 </button>
               </div>
@@ -211,31 +211,31 @@ export default function Login() {
                   id="remember-me"
                   name="remember-me"
                   type="checkbox"
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                  className="h-4 w-4 text-slate-600 focus:ring-slate-500 border-slate-300 rounded"
                 />
-                <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-700">
+                <label htmlFor="remember-me" className="ml-2 block text-sm text-slate-700">
                   Lembrar-me
                 </label>
               </div>
               
               <div className="text-sm">
-                <a href="#" className="font-medium text-blue-600 hover:text-blue-500 transition-colors">
+                <a href="#" className="font-medium text-slate-600 hover:text-slate-800 transition-colors">
                   Esqueceu sua palavra-passe?
                 </a>
               </div>
             </div>
             
             {error && (
-              <div className="rounded-xl bg-red-50 p-4 border border-red-200 flex items-start">
-                <FaInfoCircle className="text-red-500 mt-0.5 mr-3 flex-shrink-0" />
-                <p className="text-sm text-red-700">{error}</p>
+              <div className="rounded-xl bg-rose-50 p-4 border border-rose-200 flex items-start">
+                <FaInfoCircle className="text-rose-500 mt-0.5 mr-3 flex-shrink-0" />
+                <p className="text-sm text-rose-700">{error}</p>
               </div>
             )}
             
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-700 px-4 py-3 text-white font-semibold shadow-md hover:from-blue-700 hover:to-indigo-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-70 transition-all duration-200 flex justify-center items-center"
+              className="w-full rounded-xl bg-gradient-to-r from-slate-700 to-slate-800 px-4 py-3 text-white font-semibold shadow-sm hover:from-slate-800 hover:to-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 disabled:opacity-70 transition-all duration-200 flex justify-center items-center"
             >
               {loading ? (
                 <>
@@ -249,8 +249,8 @@ export default function Login() {
             </button>
           </form>
           
-          <div className="mt-8 pt-5 border-t border-gray-200">
-            <p className="text-center text-sm text-gray-600">
+          <div className="mt-8 pt-5 border-t border-slate-200">
+            <p className="text-center text-sm text-slate-600">
               © {new Date().getFullYear()} Sistema Escolar. Todos os direitos reservados.
             </p>
           </div>
