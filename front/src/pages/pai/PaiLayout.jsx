@@ -109,7 +109,7 @@ const PaymentCard = ({ payment, isCurrent = false }) => (
     </div>
     <div className="flex justify-between items-center">
       <span className="text-gray-600">Valor:</span>
-      <span className="font-bold text-gray-800">€{payment.amount}</span>
+      <span className="font-bold text-gray-800">{payment.amount}mzn</span>
     </div>
     {payment.dueDate && (
       <div className="flex justify-between items-center mt-1">
