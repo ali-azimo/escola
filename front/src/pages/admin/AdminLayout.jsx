@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { signOutUserSuccess, signInSuccess } from "../../redux/user/userSlice";
 import {
-  FaMale,
-  FaFemale,
   FaUserTie,
   FaChalkboardTeacher,
   FaUsers,
@@ -16,6 +14,9 @@ import {
   FaChevronDown,
   FaBell,
   FaSearch,
+  FaMale,
+  FaFemale,
+  FaQuestion
 } from "react-icons/fa";
 import {
   PieChart,
@@ -46,19 +47,22 @@ const StatCard = ({ icon, title, value, color, loading }) => (
   </div>
 );
 
-// Componente para Navigation Items
-const NavItem = ({ to, icon, label, isActive }) => (
-  <Link
+// Componente para Navigation Items com NavLink
+const NavItem = ({ to, icon, label }) => (
+  <NavLink
     to={to}
-    className={`flex items-center gap-3 p-3 rounded-lg transition-colors ${
-      isActive
-        ? "bg-blue-50 text-blue-600 border-r-4 border-blue-600"
-        : "text-gray-600 hover:bg-gray-50"
-    }`}
+    end
+    className={({ isActive }) =>
+      `flex items-center gap-3 p-3 rounded-lg transition-colors ${
+        isActive
+          ? "bg-blue-50 text-blue-600 border-r-4 border-blue-600"
+          : "text-gray-600 hover:bg-gray-50"
+      }`
+    }
   >
     {icon}
     <span className="font-medium">{label}</span>
-  </Link>
+  </NavLink>
 );
 
 export default function DashboardLayout() {
@@ -68,21 +72,23 @@ export default function DashboardLayout() {
 
   const [users, setUsers] = useState({
     admins: 0,
+    escolas: 0,
     professores: 0,
     estudantes: 0,
     pais: 0,
   });
 
   const [genderStats, setGenderStats] = useState({
-    meninos: 0,
-    meninas: 0,
+    masculino: 0,
+    feminino: 0,
+    outros: 0
   });
 
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [profileOpen, setProfileOpen] = useState(false);
 
-//carregar utilizador atual
+  // carregar utilizador atual
   useEffect(() => {
     fetch("/api/user/me", { credentials: "include" })
       .then((res) => {
@@ -90,7 +96,13 @@ export default function DashboardLayout() {
         throw new Error("Não autenticado");
       })
       .then((data) => {
-        dispatch(signInSuccess({ name: data.username, role: data.role, avatar: data.avatar }));
+        dispatch(
+          signInSuccess({
+            name: data.username,
+            role: data.role,
+            avatar: data.avatar,
+          })
+        );
       })
       .catch((err) => {
         console.error("Erro ao carregar usuário atual:", err);
@@ -98,38 +110,36 @@ export default function DashboardLayout() {
       });
   }, [dispatch]);
 
-  // Fetch usuários e eventos
+  // Fetch usuários e eventos (com dados mockados)
   useEffect(() => {
     setLoading(true);
-    
-    // Buscar usuários
-    fetch("/api/user", { credentials: "include" })
-      .then((res) => res.json())
-      .then((data) => {
-        const usersArray = data.data || [];
-        let admins = 0,
-          professores = 0,
-          estudantes = 0,
-          pais = 0,
-          meninos = 0,
-          meninas = 0;
 
-        usersArray.forEach((user) => {
-          if (user.role === "admin") admins++;
-          if (user.role === "professor") professores++;
-          if (user.role === "estudante") estudantes++;
-          if (user.role === "pai") pais++;
-          if (user.genero === "male") meninos++;
-          if (user.genero === "female") meninas++;
-        });
+    // Dados mockados conforme solicitado
+    const mockData = {
+      admins: 20,
+      escolas: 500,
+      professores: 1500,
+      estudantes: 4000,
+      pais: 100,
+      genero: {
+        masculino: 1500, // 1500 meninos
+        feminino: 2500, // 2500 meninas
+        outros: 0
+      }
+    };
 
-        setUsers({ admins, professores, estudantes, pais });
-        setGenderStats({ meninos, meninas });
-      })
-      .catch((err) => console.error("Erro ao buscar usuários:", err));
+    setUsers({
+      admins: mockData.admins,
+      escolas: mockData.escolas,
+      professores: mockData.professores,
+      estudantes: mockData.estudantes,
+      pais: mockData.pais,
+    });
 
-    // Buscar eventos
-    fetch("/api/events", { credentials: "include" })
+    setGenderStats(mockData.genero);
+
+    // Buscar eventos reais da API
+    fetch("/api/eventos", { credentials: "include" })
       .then((res) => res.json())
       .then((data) => {
         setEvents(data);
@@ -151,20 +161,24 @@ export default function DashboardLayout() {
   const userRole = currentUser?.role || "Sem perfil";
   const avatar = currentUser?.avatar || "";
 
+  // Dados para os gráficos
   const pieData = [
-    { name: "Meninos", value: genderStats.meninos },
-    { name: "Meninas", value: genderStats.meninas },
+    { name: "Masculino", value: genderStats.masculino },
+    { name: "Feminino", value: genderStats.feminino },
+    { name: "Outros", value: genderStats.outros },
   ];
-  const pieColors = ["#3b82f6", "#ec4899"];
+  
+  const pieColors = ["#3b82f6", "#ec4899", "#94a3b8"];
+  
   const barData = [
-    { name: "Meninos", total: genderStats.meninos },
-    { name: "Meninas", total: genderStats.meninas },
+    { name: "Masculino", total: genderStats.masculino },
+    { name: "Feminino", total: genderStats.feminino },
+    { name: "Outros", total: genderStats.outros },
   ];
 
-  // Verificar rota ativa
-  const isActiveRoute = (path) => {
-    return location.pathname === path;
-  };
+  // Calcular totais para exibição
+  const totalGender = genderStats.masculino + genderStats.feminino + genderStats.outros;
+
   return (
     <div className="flex h-screen bg-gray-50">
       {/* Sidebar */}
@@ -174,30 +188,9 @@ export default function DashboardLayout() {
           <p className="text-xs text-gray-500">Sistema de gestão escolar</p>
         </div>
         <nav className="flex flex-col gap-1 p-4 flex-1">
-          <NavItem
-            to="/dashboard"
-            icon={<FaTachometerAlt className="text-lg" />}
-            label="Dashboard"
-            isActive={isActiveRoute("/dashboard")}
-          />
-          <NavItem
-            to="/dashboard/users"
-            icon={<FaUsers className="text-lg" />}
-            label="Usuários"
-            isActive={isActiveRoute("/dashboard/users")}
-          />
-          <NavItem
-            to="/dashboard/stats"
-            icon={<FaChartBar className="text-lg" />}
-            label="Estatísticas"
-            isActive={isActiveRoute("/dashboard/stats")}
-          />
-          <NavItem
-            to="/dashboard/events"
-            icon={<FaCalendarAlt className="text-lg" />}
-            label="Eventos"
-            isActive={isActiveRoute("/dashboard/events")}
-          />
+          <NavItem to="/admin" icon={<FaTachometerAlt />} label="Dashboard" />
+          <NavItem to="/admin/escolas" icon={<FaChartBar />} label="Escolas" />
+          <NavItem to="/admin/eventos" icon={<FaCalendarAlt />} label="Eventos" />
         </nav>
         <div className="p-4 border-t border-gray-200 text-xs text-gray-500">
           v1.0.0 © 2023 SchoolSystem
@@ -279,85 +272,96 @@ export default function DashboardLayout() {
 
         {/* Main Content */}
         <main className="flex-1 overflow-y-auto p-6 bg-gray-50">
-          <div className="mb-6">
-            <h1 className="text-2xl font-bold text-gray-800">Dashboard</h1>
-            <p className="text-gray-600">
-              Visão geral do sistema e estatísticas
-            </p>
-          </div>
-
-          {loading ? (
-            <div className="flex justify-center items-center h-64">
-              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-            </div>
-          ) : (
+          {location.pathname === "/admin" ? (
             <>
               {/* Estatísticas */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5 mb-6">
                 <StatCard
                   icon={<FaUserTie className="text-white text-xl" />}
                   title="Administradores"
                   value={users.admins}
                   color="bg-blue-500"
+                  loading={loading}
+                />
+                <StatCard
+                  icon={<FaUserTie className="text-white text-xl" />}
+                  title="Escolas"
+                  value={users.escolas}
+                  color="bg-green-500"
+                  loading={loading}
                 />
                 <StatCard
                   icon={<FaChalkboardTeacher className="text-white text-xl" />}
                   title="Professores"
                   value={users.professores}
-                  color="bg-green-500"
+                  color="bg-purple-500"
+                  loading={loading}
                 />
                 <StatCard
                   icon={<FaUsers className="text-white text-xl" />}
                   title="Estudantes"
                   value={users.estudantes}
-                  color="bg-purple-500"
+                  color="bg-orange-500"
+                  loading={loading}
                 />
                 <StatCard
                   icon={<FaUserFriends className="text-white text-xl" />}
                   title="Pais/Responsáveis"
                   value={users.pais}
-                  color="bg-orange-500"
+                  color="bg-red-500"
+                  loading={loading}
                 />
               </div>
 
-              {/* Gráficos e Calendário */}
+             {/* Gráficos e Calendário */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Gráfico de Pizza */}
                 <div className="lg:col-span-1 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                   <h3 className="font-semibold text-gray-800 mb-4">
-                    Distribuição por Gênero
+                    Distribuição por Gênero (Estudantes)
                   </h3>
-                  <div className="h-72">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={pieData}
-                          dataKey="value"
-                          cx="50%"
-                          cy="50%"
-                          outerRadius={80}
-                          label
-                        >
-                          {pieData.map((entry, index) => (
-                            <Cell
-                              key={`cell-${index}`}
-                              fill={pieColors[index]}
-                            />
-                          ))}
-                        </Pie>
-                        <Tooltip />
-                        <Legend />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                  <div className="flex justify-center gap-8 mt-4">
+                  {totalGender > 0 ? (
+                    <div className="h-72">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={pieData}
+                            dataKey="value"
+                            cx="50%"
+                            cy="50%"
+                            outerRadius={80}
+                            label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`}
+                          >
+                            {pieData.map((entry, index) => (
+                              <Cell
+                                key={`cell-${index}`}
+                                fill={pieColors[index]}
+                              />
+                            ))}
+                          </Pie>
+                          <Tooltip formatter={(value) => [`${value} estudantes`, 'Quantidade']} />
+                          <Legend />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    </div>
+                  ) : (
+                    <div className="h-72 flex flex-col items-center justify-center text-gray-500">
+                      <FaQuestion className="text-4xl mb-2" />
+                      <p>Nenhum dado de gênero disponível</p>
+                    </div>
+                  )}
+                  <div className="flex flex-wrap justify-center gap-4 mt-4">
                     <div className="flex items-center gap-2">
                       <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                      <span className="text-sm">Meninos: {genderStats.meninos}</span>
+                      <span className="text-sm">Masculino: {genderStats.masculino}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="w-3 h-3 bg-pink-500 rounded-full"></div>
-                      <span className="text-sm">Meninas: {genderStats.meninas}</span>
+                      <span className="text-sm">Feminino: {genderStats.feminino}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 bg-slate-400 rounded-full"></div>
+                      <span className="text-sm">Outros: {genderStats.outros}</span>
                     </div>
                   </div>
                 </div>
@@ -365,20 +369,27 @@ export default function DashboardLayout() {
                 {/* Gráfico de Barras */}
                 <div className="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                   <h3 className="font-semibold text-gray-800 mb-4">
-                    Matrículas por Gênero
+                    Estudantes por Gênero
                   </h3>
-                  <div className="h-72">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={barData}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="name" />
-                        <YAxis />
-                        <Tooltip />
-                        <Legend />
-                        <Bar dataKey="total" fill="#3b82f6" />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
+                  {totalGender > 0 ? (
+                    <div className="h-72">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={barData}>
+                          <CartesianGrid strokeDasharray="3 3" />
+                          <XAxis dataKey="name" />
+                          <YAxis />
+                          <Tooltip formatter={(value) => [`${value} estudantes`, 'Quantidade']} />
+                          <Legend />
+                          <Bar dataKey="total" fill="#3b82f6" />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  ) : (
+                    <div className="h-72 flex flex-col items-center justify-center text-gray-500">
+                      <FaQuestion className="text-4xl mb-2" />
+                      <p>Nenhum dado de gênero disponível</p>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -388,26 +399,51 @@ export default function DashboardLayout() {
                   <h3 className="font-semibold text-gray-800 mb-4">Calendário</h3>
                   <Calendar className="react-calendar-custom mx-auto" />
                 </div>
-                
-                <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                  <h3 className="font-semibold text-gray-800 mb-4">Próximos Eventos</h3>
-                  <div className="space-y-4">
-                    {events.slice(0, 5).map((ev) => (
-                      <div key={ev.id} className="p-3 border-l-4 border-blue-500 bg-blue-50 rounded-r-lg">
-                        <p className="font-medium text-gray-800">{ev.title}</p>
-                        <p className="text-sm text-gray-500">{ev.date}</p>
-                      </div>
-                    ))}
-                    {events.length === 0 && (
-                      <p className="text-gray-500 text-center py-4">Nenhum evento próximo</p>
-                    )}
+               <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <h3 className="font-semibold text-gray-800 mb-4">Próximos Eventos</h3>
+            <div className="space-y-4">
+              {events.slice(0, 5).map((ev) => {
+                // Formatar a data para exibir apenas dia, mês e ano
+                const formatarData = (dataString) => {
+                  if (!dataString) return "Data não definida";
+                  
+                  try {
+                    const data = new Date(dataString);
+                    // Verificar se a data é válida
+                    if (isNaN(data.getTime())) return "Data inválida";
+                    
+                    // Formatar para DD/MM/YYYY
+                    return data.toLocaleDateString('pt-BR');
+                  } catch (error) {
+                    console.error("Erro ao formatar data:", error);
+                    return "Data inválida";
+                  }
+                };
+
+                return (
+                  <div key={ev.id} className="p-3 border-l-4 border-blue-500 bg-blue-50 rounded-r-lg">
+                    <p className="font-medium text-gray-800">{ev.titulo}</p>
+                    <div className="flex flex-col gap-1 mt-2">
+                      <p className="text-sm text-gray-600">{ev.descricao}</p>
+                      <p className="text-red-700 text-sm font-medium">
+                        Início: {formatarData(ev.data_evento)}
+                      </p>
+                    </div>
                   </div>
-                  <button className="w-full mt-4 text-blue-600 hover:text-blue-800 text-sm font-medium">
-                    Ver todos os eventos →
-                  </button>
-                </div>
+                );
+              })}
+              {events.length === 0 && (
+                <p className="text-gray-500 text-center py-4">Nenhum evento próximo</p>
+              )}
+            </div>
+  <button className="w-full mt-4 text-blue-600 hover:text-blue-800 text-sm font-medium">
+    Ver todos os eventos →
+  </button>
+</div>
               </div>
             </>
+          ) : (
+            <Outlet />
           )}
         </main>
       </div>

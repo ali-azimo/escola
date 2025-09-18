@@ -27,7 +27,7 @@ export const verifyToken = (req, res, next) => {
 export const verifyAdmin = (req, res, next) => {
   try {
     if (!req.user) return next(errorHandler(401, "Usuário não autenticado!"));
-    if (req.user.role !== "admin") {
+    if (req.user.role !== "admin" && req.user.role !== "distrito" && req.user.role !== "escola") {
       return next(errorHandler(403, "Acesso negado: Admins apenas"));
     }
     next();

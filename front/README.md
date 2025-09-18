@@ -15,6 +15,9 @@ CREATE TABLE users (
     avatar VARCHAR(255) DEFAULT 'https://static.vecteezy.com/system/resources/previews/009/292/244/original/default-avatar-icon-of-social-media-user-vector.jpg',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+ALTER TABLE users ADD COLUMN escola_id INT NULL,
+ADD FOREIGN KEY (escola_id) REFERENCES escolas(id) ON DELETE SET NULL;
+
 
 -- Provincias
 CREATE TABLE provincias (

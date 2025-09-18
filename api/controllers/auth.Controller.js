@@ -2,7 +2,6 @@ import bcryptjs from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import db from "../db/db.Mysql.js";
 import { errorHandler } from "../utils/erros.js";
-import { sendEmail } from "../utils/sendEmail.js";
 
 // SIGNUP (público) - apenas user/customer
 export const signup = async (req, res, next) => {
@@ -37,16 +36,24 @@ export const signup = async (req, res, next) => {
 
 
 // CREATE USER BY ADMIN
-export const createUserByAdmin = async (req, res, next) => {
+export const createUser = async (req, res, next) => {
   try {
-    if (req.user.role !== "admin") {
-      return next(errorHandler(403, "Apenas administradores podem criar utilizadores"));
+    const { role } = req.user;
+
+    // Apenas admin, distrito ou escola podem criar utilizadores
+    if (!["admin", "distrito", "escola"].includes(role)) {
+      return next(errorHandler(403, "Não tem permissão para criar utilizadores"));
     }
 
-    const { username, email, genero, password, role, phone, avatar } = req.body;
+    const { username, email, genero, password, userRole, phone, avatar } = req.body;
 
-    if (!username || !email || !password || !role || !phone) {
+    if (!username || !email || !password || !userRole || !phone) {
       return next(errorHandler(400, "Todos os campos são obrigatórios"));
+    }
+
+    // Apenas admin pode criar outros admin
+    if (userRole === "admin" && role !== "admin") {
+      return next(errorHandler(403, "Apenas administradores podem criar outros administradores"));
     }
 
     const [existingUser] = await db.query("SELECT * FROM users WHERE email = ?", [email]);
@@ -58,26 +65,19 @@ export const createUserByAdmin = async (req, res, next) => {
 
     await db.query(
       "INSERT INTO users (username, email, genero, password, role, phone, avatar) VALUES (?, ?, ?, ?, ?, ?, ?)",
-      [username, email, genero, hashedPassword, role, phone, avatar || null]
+      [username, email, genero, hashedPassword, userRole, phone, avatar || null]
     );
 
-    // 📧 enviar email com a senha em texto simples
-    await sendEmail(
-      email,
-      "Bem-vindo ao Imo Project",
-      `
-        <h2>Olá, ${username} 👋</h2>
-        <p>A sua conta foi criada com sucesso no sistema.</p>
-        <p><b>Email:</b> ${email}</p>
-        <p><b>Password:</b> ${password}</p>
-        <p>Recomendamos alterar a password no primeiro login.</p>
-      `
-    );
-    res.status(201).json({ message: "Conta criada e email enviado com sucesso", role, success: true });
+    res.status(201).json({
+      message: "Conta criada com sucesso",
+      role: userRole,
+      success: true
+    });
   } catch (err) {
     next(err);
   }
 };
+
 
 // SIGNIN
 export const signin = async (req, res, next) => {
@@ -128,36 +128,3 @@ export const signin = async (req, res, next) => {
   }
 };
 
-// GOOGLE AUTH (sempre user)
-export const google = async (req, res, next) => {
-  try {
-    const { email, username, avatar, genero } = req.body;
-
-    const [user] = await db.query("SELECT * FROM users WHERE email = ?", [email]);
-
-    let newUser;
-    if (user.length > 0) {
-      newUser = user[0];
-    } else {
-      const randomPassword = bcryptjs.hashSync(Math.random().toString(36).slice(-8), 10);
-      await db.query(
-        "INSERT INTO users (username, email, genero, password, avatar, role) VALUES (?, ?, ?, ?, ?, ?)",
-        [username, email, genero || "Não informado", randomPassword, avatar, "user"]
-      );
-
-      const [createdUser] = await db.query("SELECT * FROM users WHERE email = ?", [email]);
-      newUser = createdUser[0];
-    }
-
-    const token = jwt.sign(
-      { id: newUser.id, role: newUser.role },
-      process.env.JWT_SECRET,
-      { expiresIn: "7d" }
-    );
-
-    const { password, ...rest } = newUser;
-    res.status(200).json({ token, user: rest });
-  } catch (err) {
-    next(err);
-  }
-};

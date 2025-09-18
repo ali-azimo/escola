@@ -6,7 +6,19 @@ import {
   signInSuccess,
   signInFailure,
 } from "../redux/user/userSlice.js";
-import { FaInfoCircle, FaEye, FaEyeSlash, FaHome, FaGraduationCap, FaUser } from "react-icons/fa";
+import { 
+  FaInfoCircle, 
+  FaEye, 
+  FaEyeSlash, 
+  FaHome, 
+  FaGraduationCap, 
+  FaUser, 
+  FaEnvelope, 
+  FaLock,
+  FaBookOpen,
+  FaChalkboardTeacher,
+  FaUserFriends
+} from "react-icons/fa";
 import { Link } from "react-router-dom";
 
 export default function Login() {
@@ -32,11 +44,11 @@ export default function Login() {
   const determineRedirectPath = (userRole) => {
     const redirectPaths = {
       admin: "/admin",
-      distrito: "/provincias",
-      escola: "/escolas",
+      distrito: "/distrito",
+      escola: "/escola",
       professor: "/professor",
       aluno: "/estudante",
-      pais: "encaregados",
+      pai: "/pai",
       default: "/"
     };
     return redirectPaths[userRole] || redirectPaths.default;
@@ -76,33 +88,56 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 px-4 py-8">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-100">
-        {/* Cabeçalho com tema escolar */}
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-700 p-6 text-center relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-full h-full opacity-10">
-            <div className="absolute top-2 left-10">
-              <FaGraduationCap size={30} />
-            </div>
-            <div className="absolute top-8 right-12">
-              <FaUser size={24} />
-            </div>
-            <div className="absolute bottom-5 left-16">
-              <FaUser size={20} />
+      <div className="w-full max-w-4xl flex flex-col md:flex-row rounded-2xl shadow-2xl overflow-hidden">
+        {/* Painel lateral com informações */}
+        <div className="w-full md:w-2/5 bg-gradient-to-b from-blue-600 to-indigo-700 p-8 text-white flex flex-col justify-between">
+          <div>
+            <Link to="/" className="inline-flex items-center gap-3 text-white mb-8">
+              <span className="grid h-12 w-12 place-items-center rounded-xl bg-white text-blue-700 shadow-md">
+                <FaGraduationCap className="text-xl" />
+              </span>
+              <span className="text-xl font-bold tracking-tight">Sistema Escolar</span>
+            </Link>
+            
+            <h2 className="text-2xl font-bold mt-10 mb-4">Bem-vindo de volta!</h2>
+            <p className="text-blue-100 mb-6">
+              Acesse sua conta para gerenciar atividades, visualizar notas e acompanhar o desempenho escolar.
+            </p>
+            
+            <div className="space-y-4 mt-8">
+              <div className="flex items-center">
+                <div className="bg-blue-500 p-2 rounded-lg mr-3">
+                  <FaUserFriends className="text-sm" />
+                </div>
+                <span>Acesso para todos os perfis</span>
+              </div>
+              <div className="flex items-center">
+                <div className="bg-blue-500 p-2 rounded-lg mr-3">
+                  <FaBookOpen className="text-sm" />
+                </div>
+                <span>Conteúdo educacional</span>
+              </div>
+              <div className="flex items-center">
+                <div className="bg-blue-500 p-2 rounded-lg mr-3">
+                  <FaChalkboardTeacher className="text-sm" />
+                </div>
+                <span>Plataforma integrada</span>
+              </div>
             </div>
           </div>
           
-          <Link to="/" className="inline-flex items-center gap-3 text-white mb-4 relative z-10">
-            <span className="grid h-12 w-12 place-items-center rounded-xl bg-white text-blue-700 shadow-md">
-              <FaGraduationCap className="text-xl" />
-            </span>
-            <span className="text-xl font-bold tracking-tight">Sistema Escolar</span>
-          </Link>
-          
-          <h2 className="mt-4 text-2xl font-bold text-white">Acesso ao Sistema</h2>
-          <p className="text-blue-100 mt-2 text-sm">Entre com suas credenciais para continuar</p>
+          <div className="mt-8 text-blue-200 text-sm">
+            <p>Precisa de ajuda? <a href="#" className="text-white font-medium underline">Contate o suporte</a></p>
+          </div>
         </div>
         
-        <div className="p-6 md:p-8">
+        {/* Formulário de login */}
+        <div className="w-full md:w-3/5 bg-white p-8 md:p-10 flex flex-col justify-center">
+          <div className="text-center mb-6">
+            <h2 className="text-2xl font-bold text-gray-800">Acesso ao Sistema</h2>
+            <p className="text-gray-600 mt-2">Entre com suas credenciais para continuar</p>
+          </div>
+          
           {/* Mensagem de sucesso ao redirecionar do cadastro */}
           {location.state?.message && (
             <div className="rounded-xl bg-green-50 p-4 mb-5 border border-green-200 flex items-start">
@@ -121,10 +156,7 @@ export default function Login() {
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <svg className="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-                  </svg>
+                  <FaEnvelope className="h-5 w-5 text-gray-400" />
                 </div>
                 <input
                   type="email"
@@ -148,9 +180,7 @@ export default function Login() {
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <svg className="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
-                  </svg>
+                  <FaLock className="h-5 w-5 text-gray-400" />
                 </div>
                 <input
                   type={showPassword ? "text" : "password"}
@@ -175,10 +205,24 @@ export default function Login() {
               </div>
             </div>
             
-            <div className="flex justify-end text-sm">
-              <a href="#" className="font-medium text-blue-600 hover:text-blue-500 transition-colors">
-                Esqueceu sua palavra-passe?
-              </a>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <input
+                  id="remember-me"
+                  name="remember-me"
+                  type="checkbox"
+                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                />
+                <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-700">
+                  Lembrar-me
+                </label>
+              </div>
+              
+              <div className="text-sm">
+                <a href="#" className="font-medium text-blue-600 hover:text-blue-500 transition-colors">
+                  Esqueceu sua palavra-passe?
+                </a>
+              </div>
             </div>
             
             {error && (
@@ -205,8 +249,8 @@ export default function Login() {
             </button>
           </form>
           
-          <div className="mt-6 text-center">
-            <p className="text-sm text-gray-600">
+          <div className="mt-8 pt-5 border-t border-gray-200">
+            <p className="text-center text-sm text-gray-600">
               © {new Date().getFullYear()} Sistema Escolar. Todos os direitos reservados.
             </p>
           </div>

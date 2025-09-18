@@ -2,11 +2,12 @@ import express from "express";
 import dotenv from "dotenv";
 import authRoutes from "./routes/auth.Route.js";
 import userRoutes from "./routes/user.Route.js";
-import houseRoutes from "./routes/house.Route.js";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import semRoutes from './routes/semelhante.Route.js';
-import likeRoutes from "./routes/like.Route.js";
+import eventosRoutes from "./routes/eventos.Route.js";
+import escolasRoutes from "./routes/admin.Route.js";
+import distritoRoutes from "./routes/distrito.Route.js";
+import escolaRoutes from "./routes/escola.Route.js";
 
 dotenv.config();
 const app = express();
@@ -21,9 +22,11 @@ app.use(cors({
 
 app.use("/api/auth", authRoutes);
 app.use("/api/user", userRoutes);
-app.use("/api/houses", houseRoutes); 
-app.use('/api/similar', semRoutes);
-app.use("/api/likes", likeRoutes);
+app.use("/api/eventos", eventosRoutes);
+app.use("/api/escolas", escolasRoutes);
+app.use("/api/distrito", distritoRoutes);
+app.use("/api/escola", escolaRoutes);
+
 
 // Middleware de erro
 app.use((err, req, res, next) => {
