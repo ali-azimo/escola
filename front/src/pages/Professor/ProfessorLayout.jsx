@@ -496,12 +496,12 @@ const ProfessorDashboard = () => {
                   <div className="mb-6">
                     <label className="block text-sm font-medium text-gray-700 mb-2">Selecionar Turma</label>
                     <select className="w-full md:w-64 px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
-                      <option>10º Ano - Turma A</option>
-                      <option>10º Ano - Turma B</option>
-                      <option>11º Ano - Turma A</option>
-                      <option>11º Ano - Turma B</option>
-                      <option>12º Ano - Turma A</option>
-                      <option>12º Ano - Turma B</option>
+                      <option>10 Classe - Turma A</option>
+                      <option>10 Classe - Turma B</option>
+                      <option>11 Classe - Turma A</option>
+                      <option>11 Classe - Turma B</option>
+                      <option>12 Classe - Turma A</option>
+                      <option>12 Classe - Turma B</option>
                     </select>
                   </div>
                   <div className="overflow-x-auto">
