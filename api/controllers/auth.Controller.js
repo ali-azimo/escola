@@ -90,13 +90,13 @@ export const signin = async (req, res, next) => {
 
     const [users] = await db.query("SELECT * FROM users WHERE email = ?", [email]);
     if (users.length === 0) {
-      return next(errorHandler(404, "Utilizador não encontrado"));
+      return next(errorHandler(404, "Usuario não encontrado!"));
     }
 
     const user = users[0];
     const validPassword = bcryptjs.compareSync(password, user.password);
     if (!validPassword) {
-      return next(errorHandler(400, "Credenciais inválidas"));
+      return next(errorHandler(400, "Senha ou email errado!"));
     }
 
     const token = jwt.sign(
