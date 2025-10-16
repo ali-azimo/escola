@@ -4,7 +4,7 @@ const db = mysql.createPool({
   host: 'localhost',
   user: 'root',
   password: '',
-  database: 'sistema_escolar',
+  database: 'controlo_escolar',
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0

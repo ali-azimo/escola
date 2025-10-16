@@ -12,7 +12,6 @@ export const signup = async (req, res, next) => {
       return next(errorHandler(400, "Todos os campos são obrigatórios"));
     }
 
-    // Verificar se já existe email
     const [existingUser] = await db.query("SELECT * FROM users WHERE email = ?", [email]);
     if (existingUser.length > 0) {
       return next(errorHandler(400, "Email já registado"));
