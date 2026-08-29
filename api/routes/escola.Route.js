@@ -1,19 +1,28 @@
 import express from "express";
 import {
-  createCadastroGeral,
-  updateCadastroGeral,
-  deleteCadastroGeral,
-  getCadastroGeral,
-  getCadastroGeralById,
-} from "../controllers/admin.Controller.js";
+  createEscolaCompleta,
+  updateUsuario,
+  getEscolasComUsuarios,
+  deleteUsuario,
+} from "../controllers/Escola.Controller.js";
+import { verifyToken, verifyRole } from "../utils/verifyToken.js";
 
-const router = express.Router(); // <-- isto estava a faltar
+const router = express.Router();
 
-// Rotas do CRUD
-router.get("/", getCadastroGeral);         // listar todas
-router.get("/:id", getCadastroGeralById);  // buscar uma
-router.post("/", createCadastroGeral);     // criar
-router.put("/:id", updateCadastroGeral);   // atualizar
-router.delete("/:id", deleteCadastroGeral); // deletar
+// Todas as rotas exigem sessão autenticada (admin/distrito/escola)
+router.use(verifyToken);
+router.use(verifyRole(["admin", "distrito", "escola"]));
+
+// Criar escola completa (professores, alunos e pais)
+router.post("/", createEscolaCompleta);
+
+// Listar escolas com todos os utilizadores
+router.get("/", getEscolasComUsuarios);
+
+// Atualizar utilizador (professor, aluno ou pai)
+router.put("/usuarios/:userId", updateUsuario);
+
+// Remover utilizador (professor, aluno ou pai)
+router.delete("/usuarios/:userId", deleteUsuario);
 
 export default router;

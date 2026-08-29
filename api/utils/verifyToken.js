@@ -44,3 +44,16 @@ export const isUserOrAdmin = (req, res, next) => {
     next(err);
   }
 };
+
+// Exige sessão e que o role esteja na lista permitida
+export const verifyRole = (allowedRoles) => (req, res, next) => {
+  try {
+    if (!req.user) return next(errorHandler(401, "Usuário não autenticado!"));
+    if (!allowedRoles.includes(req.user.role)) {
+      return next(errorHandler(403, `Acesso negado: perfil sem permissão (${req.user.role})`));
+    }
+    next();
+  } catch (err) {
+    next(err);
+  }
+};

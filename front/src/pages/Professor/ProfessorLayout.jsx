@@ -147,8 +147,12 @@ const ProfessorDashboard = () => {
     }, 1000);
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     // Lógica de logout aqui
+    await fetch("/api/user/signout", {
+      method: "POST",
+      credentials: "include",
+    }).catch(() => {});
     dispatch(signOutUserSuccess());
   };
 

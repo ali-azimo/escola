@@ -396,9 +396,13 @@ export default function DistritoDashboardLayout() {
     }, 1000);
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await fetch("/api/user/signout", {
+      method: "POST",
+      credentials: "include",
+    }).catch(() => {});
     dispatch(signOutUserSuccess());
-    navigate("/login");
+    navigate("/signin");
   };
 
   const handleCreateEscola = async (formData, escolaId = null) => {

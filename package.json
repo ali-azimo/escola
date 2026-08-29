@@ -1,13 +1,15 @@
 {
-  "name": "house-aj",
+  "name": "controlo-escolar",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Sistema de gestão escolar",
+  "main": "electron/main.js",
   "type": "module",
   "scripts": {
     "dev": "nodemon api/index.js",
     "start": "node api/index.js",
-    "build": "npm install && npm install"
+    "build": "npm install && npm --prefix front install && npm --prefix front run build",
+    "start:app": "electron .",
+    "dist:win": "npm --prefix front run build && electron-builder --win"
   },
   "keywords": [],
   "author": "",
@@ -24,10 +26,41 @@
     "mongoose": "^8.15.2",
     "mysql2": "^3.14.3",
     "nodemailer": "^7.0.3",
-    "nodemon": "^3.1.10",
-    "path": "^0.12.7",
-    "save-dev": "^0.0.1-security",
-    "start": "^5.1.0",
-    "update": "^0.4.2"
+    "nodemon": "^3.1.10"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.escola.controloescolar",
+    "productName": "Controlo Escolar",
+    "directories": {
+      "buildResources": "build",
+      "output": "release"
+    },
+    "files": [
+      "api/**",
+      "front/dist/**",
+      "electron/**",
+      "database.sql",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Controlo Escolar",
+      "installerLanguages": ["pt_PT", "en_US"]
+    }
   }
 }

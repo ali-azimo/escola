@@ -34,12 +34,15 @@ export default function Login() {
   };
 
   const extractUserRole = (data) => {
-    if (data.role) return data.role;
     if (data.user && data.user.role) return data.user.role;
+    if (data.role) return data.role;
     if (data.data && data.data.role) return data.data.role;
     if (data.userData && data.userData.role) return data.userData.role;
     return "user";
   };
+
+  // O back-end devolve { success, message, user, token }
+  const normalizeUser = (data) => (data.user ? data.user : data);
 
   const determineRedirectPath = (userRole) => {
     const redirectPaths = {
@@ -48,7 +51,7 @@ export default function Login() {
       escola: "/escola",
       professor: "/professor",
       aluno: "/estudante",
-      pais: "/pai",
+      pai: "/pai",
       default: "/"
     };
     return redirectPaths[userRole] || redirectPaths.default;
@@ -74,7 +77,7 @@ export default function Login() {
       }
       
       const userRole = extractUserRole(data);
-      dispatch(signInSuccess(data));
+      dispatch(signInSuccess(normalizeUser(data)));
       
       setTimeout(() => {
         const redirectPath = determineRedirectPath(userRole);

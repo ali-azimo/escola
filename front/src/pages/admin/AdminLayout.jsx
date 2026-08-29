@@ -151,7 +151,11 @@ export default function DashboardLayout() {
       });
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await fetch("/api/user/signout", {
+      method: "POST",
+      credentials: "include",
+    }).catch(() => {});
     dispatch(signOutUserSuccess());
   };
 

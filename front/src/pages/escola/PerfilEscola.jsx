@@ -1,7 +1,6 @@
 import React from 'react'
+import Perfil from '../../components/Perfil.jsx'
 
-export default function Perfil() {
-  return (
-    <div>Perfil</div>
-  )
+export default function PerfilEscola() {
+  return <Perfil titulo="Perfil da Escola" />
 }

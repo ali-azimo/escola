@@ -47,7 +47,15 @@ export const getMe = async (req, res, next) => {
     if (!req.user) {
       return next(errorHandler(401, "Não autenticado"));
     }
-    const [user] = await db.query("SELECT id, username, email, role, avatar FROM users WHERE id = ?", [req.user.id]);
+    const [user] = await db.query(
+      `SELECT u.id, u.username, u.email, u.genero, u.role, u.avatar, u.phone,
+              u.escola_id, e.nome AS escola, p.distrito, p.nome AS provincia
+       FROM users u
+       LEFT JOIN escolas e ON u.escola_id = e.id
+       LEFT JOIN provincias p ON e.provincia_id = p.id
+       WHERE u.id = ?`,
+      [req.user.id]
+    );
 
     if (user.length === 0) {
       return next(errorHandler(404, "Utilizador não encontrado"));

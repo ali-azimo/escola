@@ -6,10 +6,14 @@ import {
   getCadastroGeral,
   getCadastroGeralById,
 } from "../controllers/admin.Controller.js";
+import { verifyToken, verifyRole } from "../utils/verifyToken.js";
 
-const router = express.Router(); // <-- isto estava a faltar
+const router = express.Router();
 
-// Rotas do CRUD
+// CRUD de escolas: apenas admin/distrito autenticados
+router.use(verifyToken);
+router.use(verifyRole(["admin", "distrito"]));
+
 router.get("/", getCadastroGeral);         // listar todas
 router.get("/:id", getCadastroGeralById);  // buscar uma
 router.post("/", createCadastroGeral);     // criar

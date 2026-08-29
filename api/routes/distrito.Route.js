@@ -4,24 +4,18 @@ import {
   getEscolasUsuarios,
   updateEscolaUsuario,
   deleteEscolaUsuario
-} from "../controllers/distrito.Controller.js"; // ajusta o caminho conforme a tua pasta
+} from "../controllers/distrito.Controller.js";
+import { verifyToken, verifyRole } from "../utils/verifyToken.js";
 
 const router = express.Router();
 
-// Criar escola + usuário
-// POST /escolas
+// Criar escola + usuário: apenas admin/distrito
+router.use(verifyToken);
+router.use(verifyRole(["admin", "distrito"]));
+
 router.post("/", createEscolaUsuario);
-
-// Listar todas as escolas com usuários
-// GET /escolas
 router.get("/", getEscolasUsuarios);
-
-// Atualizar escola + usuário
-// PUT /escolas/:escolaId
 router.put("/:escolaId", updateEscolaUsuario);
-
-// Deletar escola + usuários
-// DELETE /escolas/:escolaId
 router.delete("/:escolaId", deleteEscolaUsuario);
 
 export default router;
